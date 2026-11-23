@@ -9,5 +9,6 @@
         "Magento_Sales",
         "Magento_Ui"
     ],
-    "phpstan_level": "1"
+    "phpstan_level": "1",
+    "phpcs_severity": "9"
 }

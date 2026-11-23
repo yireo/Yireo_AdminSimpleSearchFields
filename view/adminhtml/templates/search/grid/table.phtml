@@ -16,11 +16,14 @@ $itemProvider = $field->getItemProvider();
 $fields = (array)$block->getFields();
 $items = (array)$itemProvider->getItems();
 
-function getData($entity, $name) {
-    $words = preg_replace('/([-\_]+)/', ' ', $name);
-    $method = 'get' . str_replace(' ', '', ucwords($words));
-    return call_user_func([$entity, $method]);
-}
+$getValue = static function (object $entity, string $name): string {
+    $method = 'get' . str_replace(['-', '_'], '', ucwords($name, '-_'));
+    if (!is_callable([$entity, $method])) {
+        return '';
+    }
+
+    return (string)$entity->$method();
+};
 ?>
 <table class="data-grid">
     <thead>
@@ -28,7 +31,7 @@ function getData($entity, $name) {
         <?php
         foreach ($fields as $fieldName => $fieldLabel): ?>
             <th class="data-grid-multicheck-cell _sortable _draggable">
-                <button style="background-color: inherit; color: inherit; border: none" onClick="reorder" data-field="<?= $escaper->escapeHtmlAttr((string)$fieldName) ?>">
+                <button style="background-color: inherit; color: inherit; border: none" data-field="<?= $escaper->escapeHtmlAttr((string)$fieldName) ?>">
                     <?= $escaper->escapeHtml((string)$fieldLabel) ?>
                 </button>
             </th>
@@ -46,7 +49,7 @@ function getData($entity, $name) {
                 <?php
                 foreach ($fields as $fieldName => $fieldLabel): ?>
                     <td onClick="onRowClick(<?= (int)$item->getId() ?>)">
-                        <?= $escaper->escapeHtml((string)getData($item, $fieldName)) ?>
+                        <?= $escaper->escapeHtml($getValue($item, (string)$fieldName)) ?>
                     </td>
                 <?php
                 endforeach; ?>
@@ -70,10 +73,6 @@ function getData($entity, $name) {
 </table>
 
 <script>
-    function reorder(event) {
-        console.log('reorder field', event.target.article.dataset.field);
-    }
-
     function onRowClick(itemId) {
         window.top.dispatchEvent(new CustomEvent('simple_search_grid.modal.close', {
             detail: {

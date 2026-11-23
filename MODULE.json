@@ -1,5 +1,13 @@
 {
     "module_name": "Yireo_AdminSimpleSearchFields",
     "composer_name": "yireo/magento2-admin-simple-search-fields",
-    "sequence": []
+    "sequence": [
+        "Magento_Backend",
+        "Magento_Catalog",
+        "Magento_Csp",
+        "Magento_Customer",
+        "Magento_Sales",
+        "Magento_Ui"
+    ],
+    "phpstan_level": "1"
 }

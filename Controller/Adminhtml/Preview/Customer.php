@@ -17,7 +17,7 @@ use Magento\Customer\Api\CustomerRepositoryInterface;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
-use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Framework\Exception\LocalizedException;
 
 class Customer extends Action implements HttpPostActionInterface
 {
@@ -40,7 +40,7 @@ class Customer extends Action implements HttpPostActionInterface
 
         try {
             $customer = $this->customerRepository->getById($id);
-        } catch (NoSuchEntityException $e) {
+        } catch (LocalizedException) {
             return $this->json(['text' => (string)__('No data found')]);
         }
 

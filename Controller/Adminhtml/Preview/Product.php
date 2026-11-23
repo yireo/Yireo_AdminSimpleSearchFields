@@ -17,7 +17,7 @@ use Magento\Catalog\Api\ProductRepositoryInterface;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
-use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Framework\Exception\LocalizedException;
 
 class Product extends Action implements HttpPostActionInterface
 {
@@ -40,7 +40,7 @@ class Product extends Action implements HttpPostActionInterface
 
         try {
             $product = $this->productRepository->getById($id);
-        } catch (NoSuchEntityException $e) {
+        } catch (LocalizedException) {
             return $this->json((string)__('No data found'));
         }
 

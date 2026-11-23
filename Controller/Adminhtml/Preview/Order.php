@@ -16,7 +16,7 @@ use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
-use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Sales\Api\OrderRepositoryInterface;
 
 class Order extends Action implements HttpPostActionInterface
@@ -40,7 +40,7 @@ class Order extends Action implements HttpPostActionInterface
 
         try {
             $order = $this->orderRepository->get($id);
-        } catch (NoSuchEntityException $e) {
+        } catch (LocalizedException) {
             return $this->json((string)__('No data found'));
         }
 

@@ -44,6 +44,24 @@ class CustomerTest extends AbstractBackendController
         $this->assertStringNotContainsString('customer@example.com', (string)$this->getResponse()->getBody());
     }
 
+    /**
+     * @dataProvider getInvalidIds
+     */
+    public function testInvalidIdReturnsNoData(string $id): void
+    {
+        $this->getRequest()->setMethod(Http::METHOD_POST);
+        $this->getRequest()->setPostValue('id', $id);
+        $this->dispatch($this->uri);
+
+        $data = json_decode((string)$this->getResponse()->getBody(), true);
+        $this->assertSame(['text' => 'No data found'], $data);
+    }
+
+    public static function getInvalidIds(): array
+    {
+        return [['0'], ['-1'], ['abc'], ['999999']];
+    }
+
     public function testGetRequestIsNotAccepted(): void
     {
         $this->getRequest()->setMethod(Http::METHOD_GET);

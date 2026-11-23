@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yireo\AdminSimpleSearchFields\DataProvider;
 
-
 use Magento\Framework\Api\FilterBuilder;
 use Magento\Framework\Api\SearchCriteria;
 use Magento\Framework\Api\SearchCriteriaBuilder;
@@ -12,6 +11,10 @@ use Magento\Framework\App\RequestInterface;
 
 abstract class AbstractItemProvider implements ItemProviderInterface
 {
+    public const DEFAULT_LIMIT = 10;
+    public const MAX_LIMIT = 100;
+    public const MAX_SEARCH_LENGTH = 100;
+
     public function __construct(
         protected SearchCriteriaBuilder $searchCriteriaBuilder,
         protected FilterBuilder $filterBuilder,
@@ -37,46 +40,46 @@ abstract class AbstractItemProvider implements ItemProviderInterface
 
     public function getSearch(): string
     {
-        return (string)$this->request->getParam('search');
+        $search = $this->request->getParam('search');
+        if (!is_string($search)) {
+            return '';
+        }
+
+        return mb_substr(trim($search, " \f\n\r\t\v\x00"), 0, self::MAX_SEARCH_LENGTH);
     }
 
     public function getSearchFilters(): array
     {
+        $value = '%' . addcslashes($this->getSearch(), '%_\\') . '%';
         $filters = [];
         foreach ($this->getSearchableFields() as $searchableField) {
             $filters[] = $this->filterBuilder
                 ->setField($searchableField)
                 ->setConditionType('like')
-                ->setValue('%'.$this->getSearch().'%')
+                ->setValue($value)
                 ->create();
-            }
+        }
 
         return $filters;
     }
 
     public function hasSearch(): bool
     {
-        $search = $this->getSearch();
-        return !empty($search);
+        return $this->getSearch() !== '';
     }
 
     public function getLimit(): int
     {
         $limit = (int)$this->request->getParam('limit');
-        if ($limit) {
-            return $limit;
+        if ($limit <= 0) {
+            return self::DEFAULT_LIMIT;
         }
 
-        return 10;
+        return min($limit, self::MAX_LIMIT);
     }
 
     public function getPage(): int
     {
-        $page = (int)$this->request->getParam('page');
-        if ($page) {
-            return $page;
-        }
-
-        return 0;
+        return max(1, (int)$this->request->getParam('page'));
     }
 }

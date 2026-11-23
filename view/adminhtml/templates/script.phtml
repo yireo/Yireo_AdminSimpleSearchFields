@@ -3,14 +3,20 @@ declare(strict_types=1);
 
 use Magento\Framework\Escaper;
 use Magento\Framework\View\Element\Template;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
 
 /** @var Template $block */
 /** @var Escaper $escaper */
-?>
-<script>
+/** @var SecureHtmlRenderer $secureRenderer */
+$customerUrl = $escaper->escapeJs($block->getUrl('simple_search/preview/customer'));
+$productUrl = $escaper->escapeJs($block->getUrl('simple_search/preview/product'));
+$orderUrl = $escaper->escapeJs($block->getUrl('simple_search/preview/order'));
+$scriptString = <<<script
     window.yireoAdminSimpleSearchFields = {
-        customerLabelAjaxUrl: '<?= $escaper->escapeJs($block->getUrl('simple_search/preview/customer')) ?>',
-        productLabelAjaxUrl: '<?= $escaper->escapeJs($block->getUrl('simple_search/preview/product')) ?>',
-        orderLabelAjaxUrl: '<?= $escaper->escapeJs($block->getUrl('simple_search/preview/order')) ?>'
+        customerLabelAjaxUrl: '{$customerUrl}',
+        productLabelAjaxUrl: '{$productUrl}',
+        orderLabelAjaxUrl: '{$orderUrl}'
     };
-</script>
+script;
+?>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], $scriptString, false) ?>

@@ -4,38 +4,60 @@ declare(strict_types=1);
 
 use Magento\Framework\Escaper;
 use Magento\Framework\View\Element\Template;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
 use Yireo\AdminSimpleSearchFields\ViewModel\FieldInterface;
 
 /** @var Template $block */
 /** @var Escaper $escaper */
+/** @var SecureHtmlRenderer $secureRenderer */
 /** @var FieldInterface $field */
-$domId = str_replace('.', '-', $block->getNameInLayout());
-$searchId = $domId.'-search-input';
+$domId = str_replace('.', '-', (string)$block->getNameInLayout());
+$searchId = $domId . '-search-input';
+$buttonId = $domId . '-search-button';
 $field = $block->getField();
 $fieldId = (string)$block->getRequest()->getParam('field_id');
 $itemProvider = $field->getItemProvider();
 $search = $itemProvider->getSearch();
 ?>
 <div class="data-grid-search-control-wrap">
-    <label class="data-grid-search-label" title="Search" for="fulltext">
-        <span>Search</span>
+    <label class="data-grid-search-label" title="<?= $escaper->escapeHtmlAttr(__('Search')) ?>"
+           for="<?= $escaper->escapeHtmlAttr($searchId) ?>">
+        <span><?= $escaper->escapeHtml(__('Search')) ?></span>
     </label>
-    <input class="admin__control-text data-grid-search-control" type="text" id="<?= $escaper->escapeHtmlAttr($searchId) ?>"
-           placeholder="Search by keyword" value="<?= $escaper->escapeHtmlAttr((string)$search) ?>" aria-label="Search by keyword"
-           onChange="onSearch()">
-    <button class="action-submit" type="button" aria-label="Search" onClick="onSearch()">
-        <span>Search</span>
+    <input class="admin__control-text data-grid-search-control" type="text"
+           id="<?= $escaper->escapeHtmlAttr($searchId) ?>"
+           placeholder="<?= $escaper->escapeHtmlAttr(__('Search by keyword')) ?>"
+           value="<?= $escaper->escapeHtmlAttr((string)$search) ?>"
+           aria-label="<?= $escaper->escapeHtmlAttr(__('Search by keyword')) ?>">
+    <button class="action-submit" type="button" id="<?= $escaper->escapeHtmlAttr($buttonId) ?>"
+            aria-label="<?= $escaper->escapeHtmlAttr(__('Search')) ?>">
+        <span><?= $escaper->escapeHtml(__('Search')) ?></span>
     </button>
 </div>
+<?php
+$jsSearchId = $escaper->escapeJs($searchId);
+$jsButtonId = $escaper->escapeJs($buttonId);
+$jsFieldId = $escaper->escapeJs($fieldId);
+$scriptString = <<<script
+    (function () {
+        var input = document.getElementById('{$jsSearchId}');
+        var button = document.getElementById('{$jsButtonId}');
+        if (!input || !button) {
+            return;
+        }
 
-<script>
-    function onSearch() {
-        var search = document.getElementById('<?= $escaper->escapeJs($searchId) ?>').value;
-        window.top.dispatchEvent(new CustomEvent('simple_search_grid.search', {
-            detail: {
-                search: search,
-                fieldId: '<?= $escaper->escapeJs($fieldId) ?>',
-            }
-        }));
-    }
-</script>
+        var onSearch = function () {
+            window.top.dispatchEvent(new CustomEvent('simple_search_grid.search', {
+                detail: {
+                    search: input.value,
+                    fieldId: '{$jsFieldId}'
+                }
+            }));
+        };
+
+        input.addEventListener('change', onSearch);
+        button.addEventListener('click', onSearch);
+    })();
+script;
+?>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], $scriptString, false) ?>

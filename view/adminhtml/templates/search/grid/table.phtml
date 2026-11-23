@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use Magento\Framework\Escaper;
 use Magento\Framework\View\Element\Template;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
 use Yireo\AdminSimpleSearchFields\ViewModel\FieldInterface;
 
 /** @var Template $block */
 /** @var Escaper $escaper */
+/** @var SecureHtmlRenderer $secureRenderer */
 /** @var FieldInterface $field */
 $field = $block->getField();
 $modalId = (string)$block->getRequest()->getParam('modal_id');
@@ -15,6 +17,7 @@ $fieldId = (string)$block->getRequest()->getParam('field_id');
 $itemProvider = $field->getItemProvider();
 $fields = (array)$block->getFields();
 $items = (array)$itemProvider->getItems();
+$tableId = str_replace('.', '-', (string)$block->getNameInLayout());
 
 $getValue = static function (object $entity, string $name): string {
     $method = 'get' . str_replace(['-', '_'], '', ucwords($name, '-_'));
@@ -25,19 +28,19 @@ $getValue = static function (object $entity, string $name): string {
     return (string)$entity->$method();
 };
 ?>
-<table class="data-grid">
+<table class="data-grid" id="<?= $escaper->escapeHtmlAttr($tableId) ?>">
     <thead>
     <tr>
         <?php
         foreach ($fields as $fieldName => $fieldLabel): ?>
-            <th class="data-grid-multicheck-cell _sortable _draggable">
-                <button style="background-color: inherit; color: inherit; border: none" data-field="<?= $escaper->escapeHtmlAttr((string)$fieldName) ?>">
+            <th class="data-grid-multicheck-cell">
+                <span data-field="<?= $escaper->escapeHtmlAttr((string)$fieldName) ?>">
                     <?= $escaper->escapeHtml((string)$fieldLabel) ?>
-                </button>
+                </span>
             </th>
         <?php
         endforeach; ?>
-        <th class="data-grid-multicheck-cell">Actions</th>
+        <th class="data-grid-multicheck-cell"><?= $escaper->escapeHtml(__('Actions')) ?></th>
     </tr>
     </thead>
     <tbody>
@@ -45,17 +48,17 @@ $getValue = static function (object $entity, string $name): string {
     if (count($items) > 0): ?>
         <?php
         foreach ($items as $item): ?>
-            <tr class="data-row_even_row data-row_odd_row">
+            <tr class="data-row_even_row data-row_odd_row" data-item-id="<?= (int)$item->getId() ?>">
                 <?php
                 foreach ($fields as $fieldName => $fieldLabel): ?>
-                    <td onClick="onRowClick(<?= (int)$item->getId() ?>)">
+                    <td>
                         <?= $escaper->escapeHtml($getValue($item, (string)$fieldName)) ?>
                     </td>
                 <?php
                 endforeach; ?>
                 <td>
-                    <button type="button" data-role="closeBtn" onClick="onRowClick(<?= (int)$item->getId() ?>)">
-                        <span>Select</span>
+                    <button type="button" data-role="closeBtn">
+                        <span><?= $escaper->escapeHtml(__('Select')) ?></span>
                     </button>
                 </td>
             </tr>
@@ -65,26 +68,44 @@ $getValue = static function (object $entity, string $name): string {
     <?php
     else: ?>
         <tr class="data-row">
-            <td colSpan="4">No items found</td>
+            <td colspan="<?= count($fields) + 1 ?>"><?= $escaper->escapeHtml(__('No items found')) ?></td>
         </tr>
     <?php
     endif; ?>
     </tbody>
 </table>
+<?php
+$jsTableId = $escaper->escapeJs($tableId);
+$jsModalId = $escaper->escapeJs($modalId);
+$jsFieldId = $escaper->escapeJs($fieldId);
+$scriptString = <<<script
+    (function () {
+        var table = document.getElementById('{$jsTableId}');
+        if (!table) {
+            return;
+        }
 
-<script>
-    function onRowClick(itemId) {
-        window.top.dispatchEvent(new CustomEvent('simple_search_grid.modal.close', {
-            detail: {
-                modalId: '<?= $escaper->escapeJs($modalId) ?>'
+        table.addEventListener('click', function (event) {
+            var row = event.target.closest('tr[data-item-id]');
+            if (!row) {
+                return;
             }
-        }));
-        window.top.dispatchEvent(new CustomEvent('simple_search_grid.value.change', {
-            detail: {
-                modalId: '<?= $escaper->escapeJs($modalId) ?>',
-                fieldId: '<?= $escaper->escapeJs($fieldId) ?>',
-                itemId: itemId
-            }
-        }));
-    }
-</script>
+
+            var itemId = parseInt(row.dataset.itemId, 10);
+            window.top.dispatchEvent(new CustomEvent('simple_search_grid.modal.close', {
+                detail: {
+                    modalId: '{$jsModalId}'
+                }
+            }));
+            window.top.dispatchEvent(new CustomEvent('simple_search_grid.value.change', {
+                detail: {
+                    modalId: '{$jsModalId}',
+                    fieldId: '{$jsFieldId}',
+                    itemId: itemId
+                }
+            }));
+        });
+    })();
+script;
+?>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], $scriptString, false) ?>

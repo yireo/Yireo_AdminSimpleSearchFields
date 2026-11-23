@@ -21,6 +21,15 @@ Next, enable this module:
 bin/magento module:enable Yireo_AdminSimpleSearchFields
 ```
 
+## Access control
+The search grids and previews require an admin user with access to the matching ACL resource:
+
+- Customers: `Magento_Customer::manage`
+- Orders: `Magento_Sales::actions_view`
+- Products: `Magento_Catalog::products`
+
+The fields are not aware of website scopes: on Adobe Commerce, admin roles that are limited to specific websites can still find customers, orders and products of all websites.
+
 ## Current status
 
 <!-- badges.test.start -->

@@ -11,7 +11,7 @@ class ProductField implements FieldInterface
     public function __construct(
         private ProductProvider $itemProvider,
         private string $fieldName = 'product_id',
-        private string $gridLabel = 'Select a product',
+        private string $gridLabel = 'Choose a product',
         private string $labelAjaxUrl = 'simple_search/preview/product',
         private string $searchAjaxUrl = 'simple_search/grid/product',
     ) {

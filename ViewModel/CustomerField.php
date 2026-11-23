@@ -11,7 +11,7 @@ class CustomerField implements FieldInterface
     public function __construct(
         private CustomerProvider $itemProvider,
         private string $fieldName = 'customer_id',
-        private string $gridLabel = 'Select a customer',
+        private string $gridLabel = 'Choose a customer',
         private string $labelAjaxUrl = 'simple_search/preview/customer',
         private string $searchAjaxUrl = 'simple_search/grid/customer',
     ) {

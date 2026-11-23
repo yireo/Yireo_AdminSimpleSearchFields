@@ -11,7 +11,7 @@ class OrderField implements FieldInterface
     public function __construct(
         private OrderProvider $itemProvider,
         private string $fieldName = 'order_id',
-        private string $gridLabel = 'Select a order',
+        private string $gridLabel = 'Choose an order',
         private string $labelAjaxUrl = 'simple_search/preview/order',
         private string $searchAjaxUrl = 'simple_search/grid/order',
     ) {

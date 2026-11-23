@@ -11,44 +11,43 @@ declare(strict_types=1);
 
 namespace Yireo\AdminSimpleSearchFields\Controller\Adminhtml\Preview;
 
+use Magento\Backend\App\Action;
+use Magento\Backend\App\Action\Context;
 use Magento\Catalog\Api\ProductRepositoryInterface;
-use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\App\Action\HttpPostActionInterface;
-use Magento\Framework\App\Request\Http;
+use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Framework\Exception\NoSuchEntityException;
 
-class Product implements HttpPostActionInterface, HttpGetActionInterface
+class Product extends Action implements HttpPostActionInterface
 {
-    /**
-     * @param ProductRepositoryInterface $productRepository
-     * @param Http $request
-     * @param JsonFactory $resultJsonFactory
-     */
+    public const ADMIN_RESOURCE = 'Magento_Catalog::products';
+
     public function __construct(
-        private ProductRepositoryInterface $productRepository,
-        private Http $request,
-        private JsonFactory $resultJsonFactory
+        Context $context,
+        private readonly ProductRepositoryInterface $productRepository,
+        private readonly JsonFactory $resultJsonFactory
     ) {
+        parent::__construct($context);
     }
-    
-    public function execute()
+
+    public function execute(): Json
     {
-        $id = (int) $this->request->getParam('id');
-        if (!$id > 0) {
-            return $this->json('No data found');
+        $id = (int)$this->getRequest()->getParam('id');
+        if ($id <= 0) {
+            return $this->json((string)__('No data found'));
         }
-        
+
         try {
             $product = $this->productRepository->getById($id);
         } catch (NoSuchEntityException $e) {
-            return $this->json('No data found');
+            return $this->json((string)__('No data found'));
         }
-        
+
         return $this->json($product->getName() . ' (' . $product->getSku() . ')');
     }
-    
-    private function json($text)
+
+    private function json(string $text): Json
     {
         return $this->resultJsonFactory->create()->setData(['text' => $text]);
     }

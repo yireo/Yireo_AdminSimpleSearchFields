@@ -11,57 +11,51 @@ declare(strict_types=1);
 
 namespace Yireo\AdminSimpleSearchFields\Controller\Adminhtml\Preview;
 
+use Magento\Backend\App\Action;
+use Magento\Backend\App\Action\Context;
 use Magento\Customer\Api\CustomerRepositoryInterface;
-use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\App\Action\HttpPostActionInterface;
-use Magento\Framework\App\Request\Http;
+use Magento\Framework\Controller\Result\Json;
 use Magento\Framework\Controller\Result\JsonFactory;
 use Magento\Framework\Exception\NoSuchEntityException;
 
-class Customer implements HttpPostActionInterface, HttpGetActionInterface
+class Customer extends Action implements HttpPostActionInterface
 {
-    /**
-     * @param CustomerRepositoryInterface $customerRepository
-     * @param Http $request
-     * @param JsonFactory $resultJsonFactory
-     */
+    public const ADMIN_RESOURCE = 'Magento_Customer::manage';
+
     public function __construct(
-        private CustomerRepositoryInterface $customerRepository,
-        private Http $request,
-        private JsonFactory $resultJsonFactory
+        Context $context,
+        private readonly CustomerRepositoryInterface $customerRepository,
+        private readonly JsonFactory $resultJsonFactory
     ) {
+        parent::__construct($context);
     }
 
-    public function execute()
+    public function execute(): Json
     {
-        $id = (int) $this->request->getParam('id');
-        if (!$id > 0) {
-            return $this->json(['text' => 'No data found']);
+        $id = (int)$this->getRequest()->getParam('id');
+        if ($id <= 0) {
+            return $this->json(['text' => (string)__('No data found')]);
         }
 
         try {
             $customer = $this->customerRepository->getById($id);
         } catch (NoSuchEntityException $e) {
-            return $this->json(['text' => 'No data found']);
+            return $this->json(['text' => (string)__('No data found')]);
         }
 
-        $name = [];
-        $name[] = $customer->getFirstname();
-        $name[] = $customer->getLastname();
-        $fullName =implode(' ', $name);
+        $fullName = implode(' ', [$customer->getFirstname(), $customer->getLastname()]);
 
-        $data = [
-            'text' => $fullName . ' &lt;' . $customer->getEmail() . '&gt;',
+        return $this->json([
+            'text' => $fullName . ' <' . $customer->getEmail() . '>',
             'firstname' => $customer->getFirstname(),
             'lastname' => $customer->getLastname(),
             'name' => $fullName,
             'email' => $customer->getEmail(),
-        ];
-
-        return $this->json($data);
+        ]);
     }
 
-    private function json(array $data)
+    private function json(array $data): Json
     {
         return $this->resultJsonFactory->create()->setData($data);
     }

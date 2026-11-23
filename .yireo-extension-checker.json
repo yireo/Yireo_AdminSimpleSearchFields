@@ -1,0 +1,8 @@
+{
+    "ignore": [
+        "Magento_Csp",
+        "Magento_Ui",
+        "magento/module-csp",
+        "magento/module-ui"
+    ]
+}

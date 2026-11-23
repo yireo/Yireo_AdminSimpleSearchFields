@@ -14,7 +14,6 @@ $provider = $block->getProvider();
 $fieldValue = $block->getValue();
 $gridLabel = $field->getGridLabel();
 $fieldName = $block->getFieldName() ?? $field->getFieldName();
-$fieldId = (string)$block->getRequest()->getParam('field_id');
 $modalId = $fieldName . '-search-modal';
 $searchAjaxUrl = $block->getUrl($field->getSearchAjaxUrl(), [
     'field_id' => $fieldName,
@@ -55,15 +54,13 @@ $previewUrl = $block->getUrl($field->getLabelAjaxUrl());
         });
 
         $input.on('change', function (event) {
-            const previewUrl = '<?= $escaper->escapeJs((string)$previewUrl) ?>' + '?id=' + event.target.value;
-
             $.ajax({
-                url: previewUrl,
-                data: {form_key: window.FORM_KEY},
+                url: '<?= $escaper->escapeJs((string)$previewUrl) ?>',
+                data: {form_key: window.FORM_KEY, id: event.target.value},
                 type: 'POST',
                 dataType: 'json',
             }).done(function (data) {
-                $preview.html(data.text);
+                $preview.text(data.text);
             });
         });
 
@@ -87,7 +84,7 @@ $previewUrl = $block->getUrl($field->getLabelAjaxUrl());
             const searchUrl ='<?= $escaper->escapeJs($block->getUrl($field->getSearchAjaxUrl(), [
                 'modal_id' => $modalId,
                 'field_id' => $fieldName,
-            ])) ?>' + 'search/' + event.detail.search + '/';
+            ])) ?>' + '?search=' + encodeURIComponent(event.detail.search);
             $iframe.attr('src', searchUrl);
         });
 

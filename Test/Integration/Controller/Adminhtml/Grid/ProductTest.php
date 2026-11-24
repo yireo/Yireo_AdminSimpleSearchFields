@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 namespace Yireo\AdminSimpleSearchFields\Test\Integration\Controller\Adminhtml\Grid;
 
+use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\LayoutInterface;
 use Magento\TestFramework\TestCase\AbstractBackendController;
+use Yireo\AdminSimpleSearchFields\ViewModel\ProductField;
 
 /**
  * @magentoAppArea adminhtml
@@ -38,16 +40,12 @@ class ProductTest extends AbstractBackendController
 
     public function testColumnsOutsideAllowListAreNotRendered(): void
     {
-        $layout = $this->_objectManager->get(LayoutInterface::class);
-        $layout->getUpdate()->addHandle('simple_search_grid_product');
-        $layout->generateXml();
-        $layout->generateElements();
-
-        $block = $layout->getBlock('product.search.grid.table');
-        $this->assertNotFalse($block);
-        $block->setFields(['sku' => 'SKU', 'cost' => 'Cost', 'price' => 'Price']);
-
-        $html = $block->toHtml();
+        $html = $this->_objectManager->get(LayoutInterface::class)
+            ->createBlock(Template::class)
+            ->setTemplate('Yireo_AdminSimpleSearchFields::search/grid/table.phtml')
+            ->setField($this->_objectManager->get(ProductField::class))
+            ->setFields(['sku' => 'SKU', 'cost' => 'Cost', 'price' => 'Price'])
+            ->toHtml();
         $this->assertStringContainsString('data-field="sku"', $html);
         $this->assertStringNotContainsString('data-field="cost"', $html);
         $this->assertStringNotContainsString('data-field="price"', $html);

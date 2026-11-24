@@ -5,6 +5,7 @@
     "description": "Simple approach to add search fields to other modules",
     "type": "magento2-module",
     "require": {
+        "ext-pcre": "*",
         "magento/framework": "^103.0",
         "magento/module-backend": "^102.0",
         "magento/module-catalog": "^104.0",

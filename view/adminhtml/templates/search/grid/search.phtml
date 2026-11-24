@@ -7,6 +7,7 @@ declare(strict_types=1);
 use Magento\Framework\Escaper;
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Helper\SecureHtmlRenderer;
+use Yireo\AdminSimpleSearchFields\Request\ElementId;
 use Yireo\AdminSimpleSearchFields\ViewModel\FieldInterface;
 
 /** @var Template $block */
@@ -17,7 +18,7 @@ $domId = str_replace('.', '-', (string)$block->getNameInLayout());
 $searchId = $domId . '-search-input';
 $buttonId = $domId . '-search-button';
 $field = $block->getField();
-$fieldId = (string)$block->getRequest()->getParam('field_id');
+$fieldId = ElementId::sanitize($block->getRequest()->getParam('field_id'));
 $itemProvider = $field->getItemProvider();
 $search = $itemProvider->getSearch();
 ?>

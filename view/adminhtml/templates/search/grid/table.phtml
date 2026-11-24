@@ -7,6 +7,7 @@ declare(strict_types=1);
 use Magento\Framework\Escaper;
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Helper\SecureHtmlRenderer;
+use Yireo\AdminSimpleSearchFields\Request\ElementId;
 use Yireo\AdminSimpleSearchFields\ViewModel\FieldInterface;
 
 /** @var Template $block */
@@ -14,8 +15,8 @@ use Yireo\AdminSimpleSearchFields\ViewModel\FieldInterface;
 /** @var SecureHtmlRenderer $secureRenderer */
 /** @var FieldInterface $field */
 $field = $block->getField();
-$modalId = (string)$block->getRequest()->getParam('modal_id');
-$fieldId = (string)$block->getRequest()->getParam('field_id');
+$modalId = ElementId::sanitize($block->getRequest()->getParam('modal_id'));
+$fieldId = ElementId::sanitize($block->getRequest()->getParam('field_id'));
 $itemProvider = $field->getItemProvider();
 $fields = (array)$block->getFields();
 $items = (array)$itemProvider->getItems();

@@ -41,4 +41,12 @@ class OrderField implements FieldInterface
     {
         return $this->itemProvider;
     }
+
+    public function getAllowedGridFields(): array
+    {
+        return [
+            'entity_id',
+            'increment_id',
+        ];
+    }
 }

@@ -18,7 +18,10 @@ $field = $block->getField();
 $modalId = ElementId::sanitize($block->getRequest()->getParam('modal_id'));
 $fieldId = ElementId::sanitize($block->getRequest()->getParam('field_id'));
 $itemProvider = $field->getItemProvider();
-$fields = (array)$block->getFields();
+$fields = array_intersect_key(
+    (array)$block->getFields(),
+    array_flip($field->getAllowedGridFields())
+);
 $items = (array)$itemProvider->getItems();
 $tableId = str_replace('.', '-', (string)$block->getNameInLayout());
 

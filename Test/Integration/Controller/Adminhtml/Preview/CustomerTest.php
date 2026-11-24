@@ -25,9 +25,7 @@ class CustomerTest extends AbstractBackendController
         $this->dispatch($this->uri);
 
         $data = json_decode((string)$this->getResponse()->getBody(), true);
-        $this->assertIsArray($data);
-        $this->assertSame('John Smith <customer@example.com>', $data['text']);
-        $this->assertSame('customer@example.com', $data['email']);
+        $this->assertSame(['text' => 'John Smith <customer@example.com>'], $data);
     }
 
     /**

@@ -41,10 +41,11 @@ class ProductTest extends AbstractBackendController
     public function testColumnsOutsideAllowListAreNotRendered(): void
     {
         $html = $this->_objectManager->get(LayoutInterface::class)
-            ->createBlock(Template::class)
-            ->setTemplate('Yireo_AdminSimpleSearchFields::search/grid/table.phtml')
-            ->setField($this->_objectManager->get(ProductField::class))
-            ->setFields(['sku' => 'SKU', 'cost' => 'Cost', 'price' => 'Price'])
+            ->createBlock(Template::class, '', ['data' => [
+                'template' => 'Yireo_AdminSimpleSearchFields::search/grid/table.phtml',
+                'field' => $this->_objectManager->get(ProductField::class),
+                'fields' => ['sku' => 'SKU', 'cost' => 'Cost', 'price' => 'Price'],
+            ]])
             ->toHtml();
         $this->assertStringContainsString('data-field="sku"', $html);
         $this->assertStringNotContainsString('data-field="cost"', $html);

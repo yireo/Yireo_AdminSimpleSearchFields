@@ -14,6 +14,7 @@ abstract class AbstractItemProvider implements ItemProviderInterface
     public const DEFAULT_LIMIT = 10;
     public const MAX_LIMIT = 100;
     public const MAX_SEARCH_LENGTH = 100;
+    public const MAX_PAGE = 1000;
 
     public function __construct(
         protected SearchCriteriaBuilder $searchCriteriaBuilder,
@@ -80,6 +81,6 @@ abstract class AbstractItemProvider implements ItemProviderInterface
 
     public function getPage(): int
     {
-        return max(1, (int)$this->request->getParam('page'));
+        return min(max(1, (int)$this->request->getParam('page')), self::MAX_PAGE);
     }
 }

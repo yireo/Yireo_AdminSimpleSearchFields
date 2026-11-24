@@ -20,11 +20,12 @@ class AbstractItemProviderTest extends TestCase
         $this->assertSame(100, $this->getProvider(['limit' => '1000000'])->getLimit());
     }
 
-    public function testPageIsAtLeastOne(): void
+    public function testPageIsAtLeastOneAndIsCapped(): void
     {
         $this->assertSame(1, $this->getProvider([])->getPage());
         $this->assertSame(1, $this->getProvider(['page' => '-3'])->getPage());
         $this->assertSame(4, $this->getProvider(['page' => '4'])->getPage());
+        $this->assertSame(1000, $this->getProvider(['page' => '999999999999'])->getPage());
     }
 
     public function testSearchIsTrimmedAndCapped(): void

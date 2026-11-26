@@ -1,0 +1,55 @@
+schema_version: 1.6.0
+id: YIREO-ADMIN-SIMPLE-SEARCH-FIELDS-2026-002
+aliases:
+  - GHSA-f852-hxfg-c4m6
+published: '2026-11-23T19:05:38Z'
+modified: '2026-11-23T19:05:38Z'
+summary: 'Missing admin authentication and ACL in simple_search controllers allows unauthenticated customer data disclosure'
+details: |-
+  ### Impact
+  The admin controllers of `yireo/magento2-admin-simple-search-fields` (`simple_search/preview/*` and `simple_search/grid/*`) implemented only `HttpGetActionInterface`/`HttpPostActionInterface` and did not extend `Magento\Backend\App\Action`. Magento's admin login check (the `adminAuthentication` plugin) only applies to `Magento\Backend\App\AbstractAction`, and the fallback `BackendValidator` only checks the secret key for logged-in users. As a result these actions could be called without an admin session.
+
+  An unauthenticated visitor who knows the admin frontName could:
+
+  - request `/<adminFrontName>/simple_search/preview/customer?id=N` and receive the first name, last name and email address of any customer (sequential IDs allow enumerating all customers);
+  - read order increment IDs and product names/SKUs through `preview/order` and `preview/product`;
+  - where a page layout `admin-blank` exists (for example via `yireo/magento2-emailtester2`), search customers, orders and products through `simple_search/grid/*`, with an unbounded `limit` parameter.
+
+  In addition, logged-in admin users of any role could access this data, because no ACL resource was defined.
+
+  ### Patches
+  Fixed in 1.0.9. All controllers now extend `Magento\Backend\App\Action` and require an ACL resource (`Magento_Customer::manage`, `Magento_Sales::actions_view`, `Magento_Catalog::products`). Preview actions only accept POST with a form key, and the grid `limit`, `page` and `search` parameters are bounded.
+
+  ### Workarounds
+  Disable the module (`bin/magento module:disable Yireo_AdminSimpleSearchFields`), or block `/<adminFrontName>/simple_search/` on the web server for unauthenticated requests.
+
+  ### Note
+  This package is abandoned. Upgrade to 1.0.9, and plan to remove the module.
+severity:
+  -
+    type: CVSS_V3
+    score: 'CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N'
+affected:
+  -
+    package:
+      ecosystem: Packagist
+      name: yireo/magento2-admin-simple-search-fields
+    ranges:
+      -
+        type: ECOSYSTEM
+        events:
+          -
+            introduced: '0'
+          -
+            fixed: 1.0.9
+references:
+  -
+    type: PACKAGE
+    url: 'https://github.com/yireo/Yireo_AdminSimpleSearchFields'
+  -
+    type: ADVISORY
+    url: 'https://github.com/yireo/Yireo_AdminSimpleSearchFields/security/advisories/GHSA-f852-hxfg-c4m6'
+database_specific:
+  cwe_ids:
+    - CWE-306
+    - CWE-862

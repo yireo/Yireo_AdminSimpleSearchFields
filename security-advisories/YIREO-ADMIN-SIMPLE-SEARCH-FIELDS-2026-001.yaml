@@ -1,0 +1,49 @@
+schema_version: 1.6.0
+id: YIREO-ADMIN-SIMPLE-SEARCH-FIELDS-2026-001
+aliases:
+  - GHSA-c48c-jw67-wg7j
+published: '2026-11-23T19:05:39Z'
+modified: '2026-11-23T19:05:39Z'
+summary: 'Reflected and stored XSS in admin simple search grid and preview label'
+details: |-
+  ### Impact
+  Several cross-site scripting sinks existed in the admin templates of `yireo/magento2-admin-simple-search-fields`:
+
+  - **Reflected XSS**: the `modal_id`, `field_id` and `search` request parameters of `simple_search/grid/*` were echoed unescaped into inline JavaScript strings (`view/adminhtml/templates/search/grid/table.phtml`) and into an HTML attribute (`view/adminhtml/templates/search/grid/search.phtml`). This requires a page layout named `admin-blank` to exist (it is not defined by this package or Magento core, but for example by `yireo/magento2-emailtester2`) and a victim opening a crafted link. Because the controllers lacked admin authentication (see the related advisory), script runs on the admin origin in an unauthenticated context; in an admin session only when admin secret keys are disabled.
+  - **Stored XSS**: the preview label (`simple_search/preview/customer` and `simple_search/preview/product`) concatenated customer names/emails and product names/SKUs into HTML that was inserted with jQuery `.html()` in `view/adminhtml/templates/search/field/script.phtml`. A customer name (where not blocked by Magento's name validator, e.g. older 2.4.x releases or imports) or a product name set by a lower-privileged admin could execute script in the session of an admin viewing a form with a search field. Grid cells and other template variables were also rendered unescaped.
+
+  ### Patches
+  Fixed in 1.0.9. All template output is escaped (`escapeJs`, `escapeHtmlAttr`, `escapeHtml`), the preview label is returned as plain text and rendered with `.text()`, scripts are rendered through `SecureHtmlRenderer` without inline event handlers, and the controllers now require admin authentication and ACL.
+
+  ### Workarounds
+  Disable the module (`bin/magento module:disable Yireo_AdminSimpleSearchFields`) and keep `admin/security/use_form_key` enabled.
+
+  ### Note
+  This package is abandoned. Upgrade to 1.0.9, and plan to remove the module.
+severity:
+  -
+    type: CVSS_V3
+    score: 'CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:L/I:L/A:N'
+affected:
+  -
+    package:
+      ecosystem: Packagist
+      name: yireo/magento2-admin-simple-search-fields
+    ranges:
+      -
+        type: ECOSYSTEM
+        events:
+          -
+            introduced: '0'
+          -
+            fixed: 1.0.9
+references:
+  -
+    type: PACKAGE
+    url: 'https://github.com/yireo/Yireo_AdminSimpleSearchFields'
+  -
+    type: ADVISORY
+    url: 'https://github.com/yireo/Yireo_AdminSimpleSearchFields/security/advisories/GHSA-c48c-jw67-wg7j'
+database_specific:
+  cwe_ids:
+    - CWE-79

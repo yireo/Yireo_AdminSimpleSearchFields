@@ -5,6 +5,7 @@ namespace Yireo\AdminSimpleSearchFields\Test\Unit\DataProvider;
 
 use Magento\Framework\Api\Filter;
 use Magento\Framework\Api\FilterBuilder;
+use Magento\Framework\Api\SearchCriteria;
 use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Framework\App\RequestInterface;
 use PHPUnit\Framework\TestCase;
@@ -56,15 +57,57 @@ class AbstractItemProviderTest extends TestCase
         $this->assertSame(['%a\\%b\\_c\\\\d%', '%a\\%b\\_c\\\\d%'], $values);
     }
 
-    private function getProvider(array $params, ?FilterBuilder $filterBuilder = null): AbstractItemProvider
+    public function testSearchIsTrimmedOfNullBytesAndCappedOnCharacters(): void
     {
+        $this->assertSame('foo', $this->getProvider(['search' => "\x00foo\x00"])->getSearch());
+
+        $search = $this->getProvider(['search' => str_repeat('é', 150)])->getSearch();
+        $this->assertSame(str_repeat('é', 100), $search);
+    }
+
+    public function testSearchCriteriaWithoutSearchHasNoFilters(): void
+    {
+        $searchCriteria = $this->createMock(SearchCriteria::class);
+        $searchCriteriaBuilder = $this->createMock(SearchCriteriaBuilder::class);
+        $searchCriteriaBuilder->expects($this->once())->method('setPageSize')->with(25);
+        $searchCriteriaBuilder->expects($this->once())->method('setCurrentPage')->with(3);
+        $searchCriteriaBuilder->expects($this->never())->method('addFilters');
+        $searchCriteriaBuilder->method('create')->willReturn($searchCriteria);
+
+        $provider = $this->getProvider(['limit' => '25', 'page' => '3', 'search' => '  '], null, $searchCriteriaBuilder);
+        $this->assertSame($searchCriteria, $provider->getSearchCriteria());
+    }
+
+    public function testSearchCriteriaWithSearchAddsAllFieldsAsOneFilterGroup(): void
+    {
+        $filter = $this->createMock(Filter::class);
+        $filterBuilder = $this->createMock(FilterBuilder::class);
+        $filterBuilder->method('setField')->willReturnSelf();
+        $filterBuilder->method('setConditionType')->willReturnSelf();
+        $filterBuilder->method('setValue')->willReturnSelf();
+        $filterBuilder->method('create')->willReturn($filter);
+
+        $searchCriteriaBuilder = $this->createMock(SearchCriteriaBuilder::class);
+        $searchCriteriaBuilder->expects($this->once())->method('setPageSize')->with(10);
+        $searchCriteriaBuilder->expects($this->once())->method('setCurrentPage')->with(1);
+        $searchCriteriaBuilder->expects($this->once())->method('addFilters')->with([$filter, $filter]);
+        $searchCriteriaBuilder->method('create')->willReturn($this->createMock(SearchCriteria::class));
+
+        $this->getProvider(['search' => 'foo'], $filterBuilder, $searchCriteriaBuilder)->getSearchCriteria();
+    }
+
+    private function getProvider(
+        array $params,
+        ?FilterBuilder $filterBuilder = null,
+        ?SearchCriteriaBuilder $searchCriteriaBuilder = null
+    ): AbstractItemProvider {
         $request = $this->createMock(RequestInterface::class);
         $request->method('getParam')->willReturnCallback(
             fn (string $name) => $params[$name] ?? null
         );
 
         return new class(
-            $this->createMock(SearchCriteriaBuilder::class),
+            $searchCriteriaBuilder ?? $this->createMock(SearchCriteriaBuilder::class),
             $filterBuilder ?? $this->createMock(FilterBuilder::class),
             $request
         ) extends AbstractItemProvider {

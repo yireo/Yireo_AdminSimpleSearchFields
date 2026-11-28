@@ -17,9 +17,9 @@ class ScriptTemplateTest extends TestCase
     {
         $block = Bootstrap::getObjectManager()->get(LayoutInterface::class)->createBlock(Template::class);
         $block->setTemplate('Yireo_AdminSimpleSearchFields::script.phtml');
-        $html = (string)preg_replace_callback(
-            '/\\\\u([0-9A-Fa-f]{4})/',
-            fn (array $match) => mb_chr((int)hexdec($match[1])),
+        $html = str_replace(
+            ['\\u003A', '\\u002F', '\\u002D'],
+            [':', '/', '-'],
             $block->toHtml()
         );
 

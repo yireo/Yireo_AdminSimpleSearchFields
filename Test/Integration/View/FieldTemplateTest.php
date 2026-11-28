@@ -72,9 +72,9 @@ class FieldTemplateTest extends TestCase
         $block->setTemplate('Yireo_AdminSimpleSearchFields::search/field.phtml');
         $block->setField($objectManager->get($fieldClass));
 
-        return (string)preg_replace_callback(
-            '/\\\\u([0-9A-Fa-f]{4})/',
-            fn (array $match) => mb_chr((int)hexdec($match[1])),
+        return str_replace(
+            ['\\u003A', '\\u002F', '\\u002D'],
+            [':', '/', '-'],
             $block->toHtml()
         );
     }

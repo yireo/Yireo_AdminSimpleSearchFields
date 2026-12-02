@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 02 December 2026
+### Fixed
+- Search grids rendered an empty page, because they used the non-core admin-blank page layout; they now use the core admin-empty layout
+- Search button no longer submits a surrounding form
+- Cap the page parameter of search grids
+- Validate the field_id and modal_id request parameters of search grids (also rejecting a trailing newline)
+- Only render allow-listed columns in search grids; custom FieldInterface implementations need to add getAllowedGridFields()
+- Customer preview endpoint only returns the preview text; the keys firstname, lastname, name and email are dropped (breaking)
+
+### Removed
+- Debug link, unused simple_search_base layout handle and unused window.yireoAdminSimpleSearchFields script (field styles moved to a CSS file)
+
 ## [1.0.9] - 23 November 2026
 ### Fixed
 - Document ACL resources and rename grid labels

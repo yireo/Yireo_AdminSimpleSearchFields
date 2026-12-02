@@ -41,4 +41,13 @@ class ProductField implements FieldInterface
     {
         return $this->itemProvider;
     }
+
+    public function getAllowedGridFields(): array
+    {
+        return [
+            'entity_id',
+            'sku',
+            'name',
+        ];
+    }
 }

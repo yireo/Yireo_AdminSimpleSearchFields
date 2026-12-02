@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** @version 1.0.9 */
+/** @version 1.1.0 */
 
 use Magento\Framework\Escaper;
 use Magento\Framework\View\Element\Template;
@@ -17,9 +17,7 @@ $fieldValue = $block->getValue();
 $fieldLabel = $block->getFieldLabel();
 $fieldName = $block->getFieldName() ?? $field->getFieldName();
 
-$searchAjaxUrl = $block->getUrl($field->getSearchAjaxUrl());
 $modalId = $fieldName . '-search-modal';
-$debug = false;
 ?>
     <div class="admin__field">
         <div class="admin__field-label">
@@ -42,10 +40,7 @@ $debug = false;
 
                     <div class="button">
                         <small>
-                            <?php if ($debug): ?>
-                            <a href="<?= $escaper->escapeUrl($searchAjaxUrl) ?>">debug</a>
-                            <?php endif; ?>
-                            <button class="<?= $escaper->escapeHtmlAttr($fieldName) ?>-search-modal-open">Search</button>
+                            <button type="button" class="<?= $escaper->escapeHtmlAttr($fieldName) ?>-search-modal-open"><?= $escaper->escapeHtml(__('Search')) ?></button>
                         </small>
                     </div>
                 </div>
@@ -56,38 +51,7 @@ $debug = false;
         </div>
     </div>
 
-    <style>
-        .modal-content {
-            position: relative;
-        }
-
-        iframe.simple_search {
-            width: 100%;
-            height: 100%;
-            border: 0;
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
-            bottom: 10px;
-        }
-
-        .modal-content {
-            height: 100%;
-        }
-
-        .admin__fieldset .admin__field .admin__field-control {
-            width: calc((100%) * 0.5 - 30px);
-            float: left;
-            margin-left: 30px;
-        }
-
-        .admin__fieldset .admin__field .admin__field-label {
-            width: calc((100%)* 0.25 - 30px);
-            float: left;
-            margin-left: 30px;
-        }
-    </style>
+    <link rel="stylesheet" href="<?= $escaper->escapeUrl($block->getViewFileUrl('Yireo_AdminSimpleSearchFields::css/field.css')) ?>"/>
 
 <?= /* @noEscape */ $block->getLayout()->createBlock(Template::class)
     ->setTemplate('Yireo_AdminSimpleSearchFields::search/field/script.phtml')

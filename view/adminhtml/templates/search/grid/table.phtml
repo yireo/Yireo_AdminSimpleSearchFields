@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-/** @version 1.0.9 */
+/** @version 1.1.0 */
 
 use Magento\Framework\Escaper;
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Helper\SecureHtmlRenderer;
+use Yireo\AdminSimpleSearchFields\Request\ElementId;
 use Yireo\AdminSimpleSearchFields\ViewModel\FieldInterface;
 
 /** @var Template $block */
@@ -14,10 +15,13 @@ use Yireo\AdminSimpleSearchFields\ViewModel\FieldInterface;
 /** @var SecureHtmlRenderer $secureRenderer */
 /** @var FieldInterface $field */
 $field = $block->getField();
-$modalId = (string)$block->getRequest()->getParam('modal_id');
-$fieldId = (string)$block->getRequest()->getParam('field_id');
+$modalId = ElementId::sanitize($block->getRequest()->getParam('modal_id'));
+$fieldId = ElementId::sanitize($block->getRequest()->getParam('field_id'));
 $itemProvider = $field->getItemProvider();
-$fields = (array)$block->getFields();
+$fields = array_intersect_key(
+    (array)$block->getFields(),
+    array_flip($field->getAllowedGridFields())
+);
 $items = (array)$itemProvider->getItems();
 $tableId = str_replace('.', '-', (string)$block->getNameInLayout());
 

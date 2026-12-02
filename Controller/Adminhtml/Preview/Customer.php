@@ -35,28 +35,22 @@ class Customer extends Action implements HttpPostActionInterface
     {
         $id = (int)$this->getRequest()->getParam('id');
         if ($id <= 0) {
-            return $this->json(['text' => (string)__('No data found')]);
+            return $this->json((string)__('No data found'));
         }
 
         try {
             $customer = $this->customerRepository->getById($id);
         } catch (LocalizedException) {
-            return $this->json(['text' => (string)__('No data found')]);
+            return $this->json((string)__('No data found'));
         }
 
         $fullName = implode(' ', [$customer->getFirstname(), $customer->getLastname()]);
 
-        return $this->json([
-            'text' => $fullName . ' <' . $customer->getEmail() . '>',
-            'firstname' => $customer->getFirstname(),
-            'lastname' => $customer->getLastname(),
-            'name' => $fullName,
-            'email' => $customer->getEmail(),
-        ]);
+        return $this->json($fullName . ' <' . $customer->getEmail() . '>');
     }
 
-    private function json(array $data): Json
+    private function json(string $text): Json
     {
-        return $this->resultJsonFactory->create()->setData($data);
+        return $this->resultJsonFactory->create()->setData(['text' => $text]);
     }
 }

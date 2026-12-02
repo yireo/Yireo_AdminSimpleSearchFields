@@ -17,5 +17,10 @@ interface FieldInterface extends ArgumentInterface
     public function getSearchAjaxUrl(): string;
 
     public function getItemProvider(): ItemProviderInterface;
+
+    /**
+     * @return string[]
+     */
+    public function getAllowedGridFields(): array;
 }
 

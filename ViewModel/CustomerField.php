@@ -41,4 +41,14 @@ class CustomerField implements FieldInterface
     {
         return $this->itemProvider;
     }
+
+    public function getAllowedGridFields(): array
+    {
+        return [
+            'id',
+            'firstname',
+            'lastname',
+            'email',
+        ];
+    }
 }

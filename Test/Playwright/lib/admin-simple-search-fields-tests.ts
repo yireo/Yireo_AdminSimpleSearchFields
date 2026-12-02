@@ -1,6 +1,7 @@
 import {
     test,
     expect,
+    configure,
     configureAdminUser,
     createTestData,
     getAdminUser,
@@ -129,11 +130,15 @@ export function defineAdminSimpleSearchFieldsTests(theme: string) {
         }
 
         test('pages through the product grid', async function ({page}) {
-            await gotoGrid(page, 'product', {limit: '1', page: '1'});
+            await configure(page, theme, {
+                product: {sku: `page2-${data.orderId}`, name: `${data.productName} Page 2`, price: 10, qty: 1},
+            });
+            const params = {search: data.productName, limit: '1'};
+            await gotoGrid(page, 'product', {...params, page: '1'});
             await expect(getRows(page, 'product')).toHaveCount(1);
             const first = await getRows(page, 'product').first().getAttribute('data-item-id');
 
-            await gotoGrid(page, 'product', {limit: '1', page: '2'});
+            await gotoGrid(page, 'product', {...params, page: '2'});
             await expect(getRows(page, 'product')).toHaveCount(1);
             expect(await getRows(page, 'product').first().getAttribute('data-item-id')).not.toBe(first);
         });
@@ -142,8 +147,7 @@ export function defineAdminSimpleSearchFieldsTests(theme: string) {
             await gotoGrid(page, 'customer', {search: data.email});
             const customerId = (await getRows(page, 'customer').first().getAttribute('data-item-id'))!;
             const customer = await preview(page, 'customer', customerId);
-            expect(customer.email).toBe(data.email);
-            expect(customer.text).toBe(`Simple ${data.lastname} <${data.email}>`);
+            expect(customer).toEqual({text: `Simple ${data.lastname} <${data.email}>`});
 
             await gotoGrid(page, 'product', {search: data.sku});
             const productId = (await getRows(page, 'product').first().getAttribute('data-item-id'))!;

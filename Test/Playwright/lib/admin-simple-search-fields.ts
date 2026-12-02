@@ -73,7 +73,7 @@ export async function configure(page: Page, theme: string, payload: Record<strin
                 theme,
                 ...payload,
                 config: {
-                    'admin/security/use_secret_key': 0,
+                    'admin/security/use_form_key': 0,
                     'carriers/flatrate/active': 1,
                     'carriers/flatrate/type': 'O',
                     'carriers/flatrate/price': 5,
@@ -176,9 +176,11 @@ export function gridUrl(type: GridType, params: Record<string, string> = {}): st
 }
 
 export async function gotoGrid(page: Page, type: GridType, params: Record<string, string> = {}) {
-    const response = await page.goto(gridUrl(type, params));
+    const url = gridUrl(type, params);
+    const response = await page.goto(url);
     expect(response, 'Grid response').not.toBeNull();
     expect(response!.status(), 'Grid status').toBe(200);
+    await expect(page).toHaveURL(url);
     await expect(getTable(page, type)).toBeVisible();
 
     return response!;

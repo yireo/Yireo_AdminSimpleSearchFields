@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 09 December 2026
+### Added
+- Security advisories (OSV) for the XSS and missing admin ACL issues that were fixed in 1.0.9
+
 ## [1.1.0] - 02 December 2026
 ### Fixed
 - Search grids rendered an empty page, because they used the non-core admin-blank page layout; they now use the core admin-empty layout
